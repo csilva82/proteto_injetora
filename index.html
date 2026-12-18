@@ -1,655 +1,243 @@
-<!DOCTYPE html><html lang="pt-BR"><head>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
 <meta charset="UTF-8">
-<title>Tutorial CANopen: CLP TS621 com Drives INVT DA200A (Torque) e DA180A (Posição)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tutorial CANopen: TS621 + DA200A (Torque) e DA180A (Posição)</title>
+<meta name="claude:search" content="Tutorial técnico de automação industrial em CANopen: configuração do CLP INVT TS621 com servo drives DA200A em modo torque e DA180A em modo posição no Auto Station Pro. Inclui mapeamento de PDOs, máquina de estados CiA 402, homing e checklist. Visual escuro futurista com navegação lateral.">
 <style>
-@page { size: 210mm 297mm; margin: 0; }
-*, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; }
-html { background-color: #ffffff; }
-@media (prefers-color-scheme: dark) {
-    html { background-color: #1f1f1f; }
-}
-body {
-    padding: 24px 0;
-    margin: 0 auto;
-    max-width: 1160px !important;
-    border: none !important;
-    background: transparent !important;
-}
-.page {
-    width: 210mm;
-    height: 297mm;
-    margin: 0 auto 12px auto;
-    padding: 18mm 18mm 12mm 18mm;
-    background-color: #ffffff;
-    border: 1px solid rgba(0, 0, 0, 0.12);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    position: relative;
-    overflow: hidden;
-    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-    color: #1e293b;
-}
-@media screen and (max-width: 600px) {
-    body {
-        padding: 16px 0;
-    }
-    .page {
-        width: 100%;
-        margin: 0 auto 8px auto;
-        border: none;
-        padding: 12px 20px;
-    }
-}
-.page-content {
-    flex: 1 1 0;
-    min-height: 0;
-    overflow: hidden;
-}
-.page-content > * + * {
-    margin-top: 16px;
-}
-.page-content > :is(h1, h2, h3, h4) + * {
-    margin-top: 8px;
-}
-.page-footer {
-    flex-shrink: 0;
-    margin-top: auto;
-    padding-top: 4mm;
-    border-top: 1px solid #cbd5e1;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 8.5pt;
-    color: #64748b;
-}
-@media print {
-    *, *::before, *::after {
-        box-shadow: none !important;
-        text-shadow: none !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-    }
-    body { padding: 0; background: none; }
-    .page {
-        margin: 0;
-        border: none;
-        break-after: page;
-        page-break-after: always;
-    }
-    .page:last-child { break-after: auto; page-break-after: auto; }
-}
-[contenteditable]:focus { outline: none; }
-
-/* Estilos do Documento */
-.doc-header {
-    border-bottom: 3px solid #0f172a;
-    padding-bottom: 10px;
-    margin-bottom: 14px;
-}
-.doc-kicker {
-    font-size: 8.5pt;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: #0284c7;
-    margin: 0 0 4px 0;
-}
-h1 {
-    font-size: 19pt;
-    line-height: 1.2;
-    color: #0f172a;
-    margin: 0 0 6px 0;
-    font-weight: 800;
-}
-.doc-subtitle {
-    font-size: 10.5pt;
-    color: #475569;
-    margin: 0;
-    line-height: 1.4;
-}
-h2 {
-    font-size: 13pt;
-    color: #0f172a;
-    border-left: 4px solid #0284c7;
-    padding-left: 10px;
-    margin: 20px 0 8px 0;
-    font-weight: 700;
-}
-h3 {
-    font-size: 10.8pt;
-    color: #0369a1;
-    margin: 12px 0 4px 0;
-    font-weight: 700;
-}
-p {
-    font-size: 9.8pt;
-    line-height: 1.48;
-    margin: 0 0 8px 0;
-    text-align: left;
-}
-ul, ol {
-    font-size: 9.8pt;
-    line-height: 1.48;
-    margin: 4px 0 10px 0;
-    padding-left: 20px;
-}
-li {
-    margin-bottom: 4px;
-}
-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 9pt;
-    margin: 10px 0 12px 0;
-    overflow-wrap: break-word;
-}
-th {
-    background-color: #0f172a;
-    color: #ffffff;
-    font-weight: 600;
-    text-align: left;
-    padding: 6px 8px;
-    border: 1px solid #0f172a;
-}
-td {
-    padding: 6px 8px;
-    border: 1px solid #cbd5e1;
-    vertical-align: top;
-}
-tbody tr:nth-child(even) {
-    background-color: #f8fafc;
-}
-.code-inline {
-    font-family: 'Consolas', 'Courier New', monospace;
-    background-color: #f1f5f9;
-    padding: 1px 4px;
-    border: 1px solid #e2e8f0;
-    font-size: 9pt;
-    color: #0f172a;
-}
-.callout {
-    border-left: 4px solid #0284c7;
-    background-color: #f0f9ff;
-    padding: 10px 12px;
-    margin: 12px 0;
-    font-size: 9.5pt;
-    line-height: 1.45;
-}
-.callout-title {
-    font-weight: 700;
-    color: #0369a1;
-    display: block;
-    margin-bottom: 3px;
-}
-.code-block {
-    font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 8.8pt;
-    line-height: 1.42;
-    background-color: #f8fafc;
-    border: 1px solid #cbd5e1;
-    border-left: 3px solid #334155;
-    padding: 10px 12px;
-    white-space: pre-wrap;
-    margin: 8px 0 12px 0;
-    color: #0f172a;
-}
-.meta-grid {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 8px;
-    font-size: 9pt;
-}
-.meta-grid td {
-    border: 1px solid #cbd5e1;
-    padding: 5px 8px;
-    background-color: #f8fafc;
-}
-.meta-label {
-    font-weight: 700;
-    color: #475569;
-    text-transform: uppercase;
-    font-size: 8pt;
-    display: block;
-}
+:root{--bg:#f4f7fb;--panel:#fff;--ink:#0f172a;--mut:#475569;--line:#d5deea;--a:#0284c7;--b:#7c3aed;--code:#0b1220;--codeink:#c9e4ff;--glow:rgba(2,132,199,.18)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070b14;--panel:#0d1424;--ink:#e6eefc;--mut:#8da2c0;--line:#1c2a44;--a:#22d3ee;--b:#a78bfa;--code:#050810;--codeink:#9ff0ff;--glow:rgba(34,211,238,.18)}}
+:root[data-theme="dark"]{--bg:#070b14;--panel:#0d1424;--ink:#e6eefc;--mut:#8da2c0;--line:#1c2a44;--a:#22d3ee;--b:#a78bfa;--code:#050810;--codeink:#9ff0ff;--glow:rgba(34,211,238,.18)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 'Inter','Segoe UI',system-ui,sans-serif;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(800px 400px at 15% -5%,var(--glow),transparent),radial-gradient(700px 400px at 95% 10%,rgba(167,139,250,.14),transparent);pointer-events:none;z-index:0}
+#bar{position:fixed;top:env(safe-area-inset-top,0px);left:0;height:3px;width:0;background:linear-gradient(90deg,var(--a),var(--b));z-index:30;box-shadow:0 0 10px var(--a)}
+header.top{position:sticky;top:0;z-index:20;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 20px;background:color-mix(in srgb,var(--panel) 80%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{font:700 12px 'Consolas',monospace;letter-spacing:.14em;color:var(--a);text-transform:uppercase}
+button{font:inherit;cursor:pointer}
+.tog{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:5px 12px}
+.tog:hover{border-color:var(--a)}
+.wrap{position:relative;z-index:1;display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;max-width:1180px;margin:0 auto;padding:24px 20px 60px}
+nav.side{position:sticky;top:76px;align-self:start;display:flex;flex-direction:column;gap:4px}
+nav.side a{color:var(--mut);text-decoration:none;font-size:13.5px;padding:7px 12px;border-left:2px solid var(--line);border-radius:0 8px 8px 0;transition:.2s}
+nav.side a:hover,nav.side a.on{color:var(--a);border-left-color:var(--a);background:var(--glow)}
+.hero{border:1px solid var(--line);border-radius:18px;padding:30px;background:linear-gradient(135deg,var(--panel),transparent),var(--panel);box-shadow:0 0 40px var(--glow);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:conic-gradient(from 0deg,var(--a),var(--b),var(--a));opacity:.15;filter:blur(30px)}
+.kick{font:700 11px 'Consolas',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--a)}
+h1{font-size:clamp(24px,4vw,36px);line-height:1.15;margin:8px 0 10px;background:linear-gradient(90deg,var(--ink),var(--a));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);margin:0;max-width:62ch}
+.nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:20px}
+.node{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.node small{display:block;font:700 10px 'Consolas',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--b)}
+section{margin-top:22px;border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--panel)}
+h2{margin:0 0 12px;font-size:20px;display:flex;align-items:center;gap:10px}
+h2 i{font:700 12px 'Consolas',monospace;font-style:normal;color:var(--bg);background:linear-gradient(135deg,var(--a),var(--b));padding:3px 9px;border-radius:6px}
+h3{font-size:14.5px;color:var(--a);margin:18px 0 6px}
+p,li{color:var(--ink)}
+ul,ol{padding-left:20px}
+li{margin:4px 0}
+code{font-family:'Consolas',monospace;font-size:.88em;background:var(--bg);border:1px solid var(--line);color:var(--a);padding:1px 6px;border-radius:5px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:560px}
+th{background:linear-gradient(90deg,var(--glow),transparent);color:var(--a);text-align:left;font:700 11px 'Consolas',monospace;letter-spacing:.08em;text-transform:uppercase;padding:9px 10px}
+td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+tbody tr:hover{background:var(--glow)}
+.tag{font:700 10.5px 'Consolas',monospace;padding:2px 7px;border-radius:5px;white-space:nowrap}
+.rx{background:rgba(124,58,237,.15);color:var(--b)}.tx{background:rgba(2,132,199,.15);color:var(--a)}
+.call{border:1px solid var(--a);border-left-width:4px;border-radius:12px;background:var(--glow);padding:12px 14px;margin:14px 0;font-size:14px}
+.call b{color:var(--a);display:block;margin-bottom:2px}
+.cb{position:relative;margin:10px 0}
+pre{margin:0;background:var(--code);color:var(--codeink);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;font:12.5px/1.55 'Consolas','Courier New',monospace}
+.cp{position:absolute;top:8px;right:8px;background:var(--panel);color:var(--a);border:1px solid var(--line);border-radius:6px;font-size:11px;padding:3px 9px}
+.cp:hover{border-color:var(--a)}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding:4px 0 4px 40px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:3px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12px 'Consolas',monospace;color:var(--bg);background:linear-gradient(135deg,var(--a),var(--b))}
+footer{text-align:center;color:var(--mut);font-size:12px;margin-top:30px}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}nav.side{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}nav.side a{white-space:nowrap;border-left:0;border-bottom:2px solid var(--line);border-radius:0}nav.side a.on{border-bottom-color:var(--a)}}
+@media print{#bar,header.top,nav.side,.cp{display:none}body{background:#fff}}
 </style>
-<style data-bard-injected="true">
-@media screen {
-    html {
-        background-color: #ffffff;
-    }
-    body {
-        padding: 8px 0 24px 0;
-    }
-}
-@media screen and (prefers-color-scheme: dark) {
-    html {
-        background-color: #1f1f1f;
-    }
-}
-@media screen and (max-width: 600px) {
-    body {
-        padding: 4px 0 16px 0;
-        margin: 0 auto;
-    }
-}
-</style></head>
+</head>
 <body>
-<div contenteditable="true">
-<section class="page">
-<div class="page-content">
-
-<div class="doc-header">
-    <p class="doc-kicker">Guia Técnico de Automação Industrial • INVT / Rede CANopen</p>
-    <h1>Configuração de DA200A (Torque) e DA180A (Posição) no CLP TS621 via CANopen</h1>
-    <p class="doc-subtitle">Tutorial passo a passo para integração de servos com modos de operação distintos (CST/TQ e CSP/PP) em um único programa no software Auto Station Pro.</p>
+<div id="bar"></div>
+<header class="top"><span class="brand">&#9889; INVT // CANopen</span><button class="tog" id="tg">Tema</button></header>
+<div class="wrap">
+<nav class="side" id="nav">
+<a href="#s1">1. Arquitetura</a><a href="#s2">2. Hardware</a><a href="#s3">3. Auto Station Pro</a><a href="#s4">4. PDOs</a><a href="#s5">5. Máquina de estados</a><a href="#s6">6. Homing</a><a href="#s7">7. Checklist</a>
+</nav>
+<main>
+<div class="hero">
+<div class="kick">Guia técnico de automação industrial</div>
+<h1>DA200A (Torque) e DA180A (Posição) no CLP TS621 via CANopen</h1>
+<p class="sub">Passo a passo para integrar servos com modos de operação distintos (CST/TQ e CSP/PP) em um único programa no Auto Station Pro.</p>
+<div class="nodes">
+<div class="node"><small>Mestre</small>CLP INVT TS621</div>
+<div class="node"><small>Nó 1 · Torque</small>Servo DA200A</div>
+<div class="node"><small>Nós 2..N · Posição</small>Servos DA180A</div>
+<div class="node"><small>Software</small>Auto Station Pro</div>
+</div>
 </div>
 
-<table class="meta-grid">
-    <tbody>
-        <tr>
-            <td><span class="meta-label">Mestre CANopen</span>CLP INVT TS621 (Módulo CAN)</td>
-            <td><span class="meta-label">Nó 1 (Torque - CST)</span>Servo Drive INVT DA200A</td>
-            <td><span class="meta-label">Nós 2..N (Posição - CSP)</span>Servo Drives INVT DA180A</td>
-            <td><span class="meta-label">Software de Programação</span>Auto Station Pro</td>
-        </tr>
-    </tbody>
-</table>
-
-<h2>1. Visão Geral da Arquitetura</h2>
-<p>Em redes <strong>CANopen</strong> baseadas no perfil <strong>CiA 402</strong>, todos os servo drives compartilham o mesmo barramento diferencial (<code>CAN_H</code>, <code>CAN_L</code> e <code>CAN_GND</code>), diferenciados pelo seu <strong>Node-ID</strong>. O mestre (CLP TS621) comanda o modo de operação individual de cada eixo por meio do objeto <span class="code-inline">0x6060</span> (<em>Modes of Operation</em>).</p>
-<p>Neste guia, o barramento é estruturado da seguinte forma:</p>
+<section id="s1"><h2><i>01</i>Visão geral da arquitetura</h2>
+<p>No <strong>CANopen</strong> com perfil <strong>CiA 402</strong>, todos os drives dividem o mesmo barramento (<code>CAN_H</code>, <code>CAN_L</code>, <code>CAN_GND</code>) e são distinguidos pelo <strong>Node-ID</strong>. O mestre define o modo de cada eixo pelo objeto <code>0x6060</code> (Modes of Operation).</p>
 <ul>
-    <li><strong>Drive DA200A (Node-ID 1):</strong> Configurado em modo <strong>Torque</strong> — <strong>CST</strong> (valor <span class="code-inline">10</span>) ou <em>Profile Torque</em> (valor <span class="code-inline">4</span>), recebendo referência contínua de torque (<span class="code-inline">0x6071</span>).</li>
-    <li><strong>Drives DA180A (Node-ID 2 em diante):</strong> Configurados em modo <strong>Posição</strong> — <strong>CSP</strong> (valor <span class="code-inline">8</span>) ou <em>Profile Position</em> (valor <span class="code-inline">1</span>), recebendo comandos de posição alvo (<span class="code-inline">0x607A</span>).</li>
-</ul>
+<li><strong>DA200A (Node 1):</strong> torque, <strong>CST</strong> (<code>10</code>) ou Profile Torque (<code>4</code>), com referência em <code>0x6071</code>.</li>
+<li><strong>DA180A (Node 2+):</strong> posição, <strong>CSP</strong> (<code>8</code>) ou Profile Position (<code>1</code>), com alvo em <code>0x607A</code>.</li>
+</ul></section>
 
-<h2>2. Pré-Requisitos e Preparação do Hardware</h2>
-<h3>2.1 Topologia e Cabeamento CAN</h3>
+<section id="s2"><h2><i>02</i>Pré-requisitos e hardware</h2>
+<h3>Topologia e cabeamento</h3>
 <ul>
-    <li>Conecte os terminais <strong>CAN_H</strong>, <strong>CAN_L</strong> e <strong>CAN_GND</strong> da interface CANopen do <strong>CLP TS621</strong> em paralelo (topologia <em>daisy-chain</em> / barramento) aos conectores CAN (<strong>CN3</strong> / bornes dedicados) do DA200A e dos DA180A.</li>
-    <li>Utilize cabo par trançado blindado específico para CAN (impedância característica de <strong>120 Ω</strong>), mantendo o aterramento da malha em apenas uma ponta.</li>
-    <li><strong>Resistores de Terminação:</strong> Ative ou instale um resistor de <strong>120 Ω</strong> entre <code>CAN_H</code> e <code>CAN_L</code> exclusivamente nas <strong>duas extremidades físicas</strong> do barramento (no mestre TS621 e no último drive da linha).</li>
+<li>Ligue <strong>CAN_H</strong>, <strong>CAN_L</strong> e <strong>CAN_GND</strong> do TS621 em barramento (daisy-chain) aos conectores CAN (<strong>CN3</strong>) do DA200A e dos DA180A.</li>
+<li>Use par trançado blindado para CAN (120 Ω), com a malha aterrada em apenas uma ponta.</li>
+<li><strong>Terminação:</strong> 120 Ω entre <code>CAN_H</code> e <code>CAN_L</code> somente nas <strong>duas pontas</strong> do barramento (mestre e último drive).</li>
 </ul>
+<h3>Arquivos EDS</h3>
+<p>Tenha os arquivos <strong>.eds</strong> (Kalatec ou INVT) da série <strong>DA200A</strong> e da série <strong>DA180A</strong> antes de abrir o projeto.</p></section>
 
-<h3>2.2 Arquivos EDS (Electronic Data Sheet)</h3>
-<p>Antes de abrir o projeto, certifique-se de possuir os arquivos descritores CANopen (extensão <strong>.eds</strong>) fornecidos pela Kalatec ou INVT para os modelos exatos:</p>
-<ul>
-    <li>Arquivo EDS da série <strong>INVT DA200A CANopen</strong>.</li>
-    <li>Arquivo EDS da série <strong>INVT DA180A CANopen</strong>.</li>
-</ul>
-
-<h2>3. Passo a Passo no Auto Station Pro</h2>
-
-<h3>Passo 1: Parametrização Básica nos Drives (Node-ID e Baudrate)</h3>
-<p>Antes de ligar a rede, configure manualmente no painel de cada drive o mesmo <strong>Baudrate</strong> (ex.: <strong>500 kbps</strong> ou <strong>1 Mbps</strong>) e um endereço <strong>Node-ID</strong> único:</p>
-<ul>
-    <li><strong>DA200A:</strong> Defina <span class="code-inline">Node-ID = 1</span>, <span class="code-inline">Baudrate = 500 kbps</span> e modo de controle por comunicação CANopen.</li>
-    <li><strong>DA180A (Eixo 2):</strong> Defina <span class="code-inline">Node-ID = 2</span>, <span class="code-inline">Baudrate = 500 kbps</span> e modo de controle por comunicação CANopen.</li>
-    <li>Reinicie os drives após alterar o Node-ID ou Baudrate para efetivar as mudanças.</li>
-</ul>
-
-<h3>Passo 2: Importação dos Arquivos EDS e Adição dos Nós</h3>
-<ol>
-    <li>Abra o <strong>Auto Station Pro</strong> e crie um projeto selecionando o <strong>CLP TS621</strong> com a configuração de rede <strong>CANopen</strong> habilitada.</li>
-    <li>Acesse o gerenciador de dispositivos (<em>EDS Repository / Import EDS</em>) e importe os arquivos <strong>.eds</strong> do <strong>DA200A</strong> e do <strong>DA180A</strong>.</li>
-    <li>Na árvore do mestre CANopen, configure o <strong>Baudrate</strong> idêntico ao dos drives (ex.: <strong>500 kbps</strong>) e o período do sinal <strong>SYNC</strong> (ex.: <strong>2 ms a 10 ms</strong>).</li>
-    <li>Adicione os escravos informando o <strong>Node-ID</strong> correspondente: <span class="code-inline">Node 1 - DA200A_Torque</span> e <span class="code-inline">Node 2 - DA180A_Posicao</span>.</li>
+<section id="s3"><h2><i>03</i>Passo a passo no Auto Station Pro</h2>
+<h3>Passo 1: Node-ID e baudrate nos drives</h3>
+<p>No painel de cada drive, use o mesmo baudrate (ex.: 500 kbps ou 1 Mbps) e um Node-ID único. Reinicie os drives depois de alterar.</p>
+<div class="tw"><table><thead><tr><th>Drive</th><th>Node-ID</th><th>Baudrate</th><th>Controle</th></tr></thead><tbody>
+<tr><td>DA200A</td><td><code>1</code></td><td>500 kbps</td><td>CANopen</td></tr>
+<tr><td>DA180A (eixo 2)</td><td><code>2</code></td><td>500 kbps</td><td>CANopen</td></tr></tbody></table></div>
+<h3>Passo 2: Importar EDS e adicionar nós</h3>
+<ol class="steps">
+<li>Crie o projeto com o <strong>TS621</strong> e a rede <strong>CANopen</strong> habilitada.</li>
+<li>Importe os <strong>.eds</strong> do DA200A e do DA180A (EDS Repository / Import EDS).</li>
+<li>No mestre, defina o mesmo <strong>baudrate</strong> dos drives e o período do <strong>SYNC</strong> (2 a 10 ms).</li>
+<li>Adicione os escravos: <code>Node 1 - DA200A_Torque</code> e <code>Node 2 - DA180A_Posicao</code>.</li>
 </ol>
+<h3>Passo 3: Modo de operação inicial (SDO de startup)</h3>
+<p>Na aba <strong>SDO / Startup Parameters</strong> de cada nó, grave <code>0x6060:00</code> (INT8) e garanta que o NMT envie <em>Start Remote Node</em> (<code>0x01</code>).</p>
+<ul><li><strong>DA200A (Node 1):</strong> valor <code>10</code> (CST) ou <code>4</code> (Profile Torque).</li><li><strong>DA180A (Node 2..N):</strong> valor <code>8</code> (CSP) ou <code>1</code> (Profile Position).</li></ul>
+<div class="call"><b>Segurança no modo torque</b>Configure um limite máximo de velocidade no DA200A (<code>0x6080</code> ou parâmetro equivalente) antes de habilitar o eixo. Ative <strong>Heartbeat</strong> ou <strong>Node Guarding</strong> no mestre e nos escravos para parar os eixos se o cabo CAN falhar.</div></section>
 
-<h3>Passo 3: Configuração dos Modos de Operação (SDO de Inicialização)</h3>
-<p>Na aba <strong>SDO / Startup Parameters</strong> de cada nó na árvore CANopen, grave o modo de operação inicial e garanta que o comando <strong>NMT</strong> do mestre envie <em>Start Remote Node</em> (<span class="code-inline">0x01</span>):</p>
-<ul>
-    <li>No <strong>DA200A (Node 1)</strong>: adicione o objeto <span class="code-inline">0x6060:00</span> (tipo <span class="code-inline">INT8</span>) com valor <strong><span class="code-inline">10</span></strong> (<strong>CST</strong>) ou <strong><span class="code-inline">4</span></strong> (<em>Profile Torque</em>).</li>
-    <li>Em cada <strong>DA180A (Node 2..N)</strong>: adicione o objeto <span class="code-inline">0x6060:00</span> (tipo <span class="code-inline">INT8</span>) com valor <strong><span class="code-inline">8</span></strong> (<strong>CSP</strong>) ou <strong><span class="code-inline">1</span></strong> (<em>Profile Position</em>).</li>
-</ul>
+<section id="s4"><h2><i>04</i>Mapeamento de PDOs</h2>
+<p><span class="tag rx">RPDO</span> = CLP → Drive. <span class="tag tx">TPDO</span> = Drive → CLP. Cada PDO carrega no máximo <strong>8 bytes</strong>.</p>
+<h3>4.1 DA200A (Node 1) — Torque</h3>
+<div class="tw"><table><thead><tr><th>PDO</th><th>Objeto</th><th>Nome</th><th>Tipo</th><th>Função</th></tr></thead><tbody>
+<tr><td><span class="tag rx">RPDO1</span></td><td><code>0x6040:00</code></td><td>Controlword</td><td>UINT16</td><td>Habilitar, reset, parada</td></tr>
+<tr><td><span class="tag rx">RPDO1</span></td><td><code>0x6060:00</code></td><td>Modes of Operation</td><td>INT8</td><td>Mantém <code>10</code> (CST) ou <code>4</code></td></tr>
+<tr><td><span class="tag rx">RPDO1</span></td><td><code>0x6071:00</code></td><td>Target Torque</td><td>INT16</td><td>Referência (1000 = 100% nominal)</td></tr>
+<tr><td><span class="tag tx">TPDO1</span></td><td><code>0x6041:00</code></td><td>Statusword</td><td>UINT16</td><td>Pronto, habilitado, falha</td></tr>
+<tr><td><span class="tag tx">TPDO1</span></td><td><code>0x6061:00</code></td><td>Modes Display</td><td>INT8</td><td>Confirma o modo ativo</td></tr>
+<tr><td><span class="tag tx">TPDO1</span></td><td><code>0x6077:00</code></td><td>Torque Actual</td><td>INT16</td><td>Torque real aplicado</td></tr></tbody></table></div>
+<h3>4.2 DA180A (Node 2..N) — Posição</h3>
+<div class="tw"><table><thead><tr><th>PDO</th><th>Objeto</th><th>Nome</th><th>Tipo</th><th>Função</th></tr></thead><tbody>
+<tr><td><span class="tag rx">RPDO1</span></td><td><code>0x6040:00</code></td><td>Controlword</td><td>UINT16</td><td>Máquina de estados</td></tr>
+<tr><td><span class="tag rx">RPDO1</span></td><td><code>0x6060:00</code></td><td>Modes of Operation</td><td>INT8</td><td>Mantém <code>8</code> (CSP) ou <code>1</code></td></tr>
+<tr><td><span class="tag rx">RPDO1</span></td><td><code>0x607A:00</code></td><td>Target Position</td><td>INT32</td><td>Posição alvo em pulsos</td></tr>
+<tr><td><span class="tag tx">TPDO1</span></td><td><code>0x6041:00</code></td><td>Statusword</td><td>UINT16</td><td>Status e falha</td></tr>
+<tr><td><span class="tag tx">TPDO1</span></td><td><code>0x6061:00</code></td><td>Modes Display</td><td>INT8</td><td>Confirma o modo ativo</td></tr>
+<tr><td><span class="tag tx">TPDO1</span></td><td><code>0x6064:00</code></td><td>Position Actual</td><td>INT32</td><td>Posição lida do encoder</td></tr></tbody></table></div></section>
 
-<div class="callout">
-    <span class="callout-title">Dica de Segurança para Modo Torque e Sincronismo CANopen</span>
-    No DA200A, configure um limite máximo de velocidade (<span class="code-inline">0x6080</span> ou parâmetro equivalente no painel do drive) antes de habilitar o eixo em torque. Além disso, configure o <strong>Heartbeat</strong> ou <strong>Node Guarding</strong> no mestre e nos escravos para parar os eixos em caso de perda de comunicação no cabo CAN.
-</div>
-
-<h2>4. Mapeamento de Objetos PDO (RPDO e TPDO)</h2>
-<p>No CANopen, os dados em tempo real trafegam via <strong>RPDO</strong> (<em>Receive PDO</em>: CLP → Drive) e <strong>TPDO</strong> (<em>Transmit PDO</em>: Drive → CLP). Cada PDO suporta no máximo <strong>8 bytes</strong> de dados.</p>
-
-<h3>4.1 Drive DA200A (Node 1) — Modo Torque</h3>
-<table>
-    <thead>
-        <tr>
-            <th>PDO / Direção</th>
-            <th>Índice : Subíndice</th>
-            <th>Nome do Objeto (CiA 402)</th>
-            <th>Tipo</th>
-            <th>Função no Programa</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>RPDO1</strong> (CLP → Drive)</td>
-            <td><span class="code-inline">0x6040:00</span></td>
-            <td>Controlword</td>
-            <td>UINT16 (2B)</td>
-            <td>Comanda estados (Habilitar, Reset, Parada).</td>
-        </tr>
-        <tr>
-            <td><strong>RPDO1</strong> (CLP → Drive)</td>
-            <td><span class="code-inline">0x6060:00</span></td>
-            <td>Modes of Operation</td>
-            <td>INT8 (1B)</td>
-            <td>Mantém valor <span class="code-inline">10</span> (CST) ou <span class="code-inline">4</span> ativo.</td>
-        </tr>
-        <tr>
-            <td><strong>RPDO1</strong> (CLP → Drive)</td>
-            <td><span class="code-inline">0x6071:00</span></td>
-            <td>Target Torque</td>
-            <td>INT16 (2B)</td>
-            <td>Referência de torque (ex.: 1000 = 100% nominal).</td>
-        </tr>
-        <tr>
-            <td><strong>TPDO1</strong> (Drive → CLP)</td>
-            <td><span class="code-inline">0x6041:00</span></td>
-            <td>Statusword</td>
-            <td>UINT16 (2B)</td>
-            <td>Lê estado atual do drive (Pronto, Habilitado, Falha).</td>
-        </tr>
-        <tr>
-            <td><strong>TPDO1</strong> (Drive → CLP)</td>
-            <td><span class="code-inline">0x6061:00</span></td>
-            <td>Modes of Operation Display</td>
-            <td>INT8 (1B)</td>
-            <td>Confirma o modo de operação ativo.</td>
-        </tr>
-        <tr>
-            <td><strong>TPDO1</strong> (Drive → CLP)</td>
-            <td><span class="code-inline">0x6077:00</span></td>
-            <td>Torque Actual Value</td>
-            <td>INT16 (2B)</td>
-            <td>Retorno real do torque aplicado pelo motor.</td>
-        </tr>
-    </tbody>
-</table>
-
-<h3>4.2 Drives DA180A (Node 2..N) — Modo Posição</h3>
-<table>
-    <thead>
-        <tr>
-            <th>PDO / Direção</th>
-            <th>Índice : Subíndice</th>
-            <th>Nome do Objeto (CiA 402)</th>
-            <th>Tipo</th>
-            <th>Função no Programa</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>RPDO1</strong> (CLP → Drive)</td>
-            <td><span class="code-inline">0x6040:00</span></td>
-            <td>Controlword</td>
-            <td>UINT16 (2B)</td>
-            <td>Habilitação e controle da máquina de estados.</td>
-        </tr>
-        <tr>
-            <td><strong>RPDO1</strong> (CLP → Drive)</td>
-            <td><span class="code-inline">0x6060:00</span></td>
-            <td>Modes of Operation</td>
-            <td>INT8 (1B)</td>
-            <td>Mantém valor <span class="code-inline">8</span> (CSP) ou <span class="code-inline">1</span> ativo.</td>
-        </tr>
-        <tr>
-            <td><strong>RPDO1</strong> (CLP → Drive)</td>
-            <td><span class="code-inline">0x607A:00</span></td>
-            <td>Target Position</td>
-            <td>INT32 (4B)</td>
-            <td>Posição alvo em pulsos.</td>
-        </tr>
-        <tr>
-            <td><strong>TPDO1</strong> (Drive → CLP)</td>
-            <td><span class="code-inline">0x6041:00</span></td>
-            <td>Statusword</td>
-            <td>UINT16 (2B)</td>
-            <td>Status de operação e indicação de falha.</td>
-        </tr>
-        <tr>
-            <td><strong>TPDO1</strong> (Drive → CLP)</td>
-            <td><span class="code-inline">0x6061:00</span></td>
-            <td>Modes of Operation Display</td>
-            <td>INT8 (1B)</td>
-            <td>Confirma o modo de operação ativo.</td>
-        </tr>
-        <tr>
-            <td><strong>TPDO1</strong> (Drive → CLP)</td>
-            <td><span class="code-inline">0x6064:00</span></td>
-            <td>Position Actual Value</td>
-            <td>INT32 (4B)</td>
-            <td>Posição real lida do encoder do motor.</td>
-        </tr>
-    </tbody>
-</table>
-
-<h2>5. Sequência de Habilitação e Lógica no Programa</h2>
-<p>Com os nós em estado <strong>NMT Operational</strong>, a máquina de estados CiA 402 é idêntica: envie os comandos na variável mapeada ao <strong>RPDO</strong> de <span class="code-inline">0x6040</span> e monitore a resposta no <strong>TPDO</strong> de <span class="code-inline">0x6041</span>.</p>
-
-<h3>5.1 Sequência da Máquina de Estados (CiA 402) para o DA200A</h3>
-<table>
-    <thead>
-        <tr>
-            <th>Etapa</th>
-            <th>Valor em 0x6040 (Hex)</th>
-            <th>Ação Executada</th>
-            <th>Resposta esperada em 0x6041 (Máscara)</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>1</td>
-            <td><span class="code-inline">16#0080</span> (se houver falha)</td>
-            <td>Fault Reset (pulso para limpar alarmes).</td>
-            <td>Sai de estado de falha.</td>
-        </tr>
-        <tr>
-            <td>2</td>
-            <td><span class="code-inline">16#0006</span></td>
-            <td>Shutdown.</td>
-            <td><em>Ready to Switch On</em> (ex.: <span class="code-inline">0x0021</span>).</td>
-        </tr>
-        <tr>
-            <td>3</td>
-            <td><span class="code-inline">16#0007</span></td>
-            <td>Switch On.</td>
-            <td><em>Switched On</em> (ex.: <span class="code-inline">0x0023</span>).</td>
-        </tr>
-        <tr>
-            <td>4</td>
-            <td><span class="code-inline">16#000F</span></td>
-            <td>Enable Operation.</td>
-            <td><em>Operation Enabled</em> (ex.: <span class="code-inline">0x0027</span>).</td>
-        </tr>
-    </tbody>
-</table>
-
-<h3>5.2 Exemplo de Lógica em Texto Estruturado (ST)</h3>
-<div class="code-block">(* --- Lógica para DA200A (Node 1) em Modo Torque --- *)
+<section id="s5"><h2><i>05</i>Habilitação e lógica no programa</h2>
+<p>Com os nós em <strong>NMT Operational</strong>, a máquina de estados CiA 402 é igual para os dois drives: escreva em <code>0x6040</code> e monitore <code>0x6041</code>.</p>
+<h3>Sequência para o DA200A</h3>
+<div class="tw"><table><thead><tr><th>Etapa</th><th>0x6040</th><th>Ação</th><th>Resposta em 0x6041</th></tr></thead><tbody>
+<tr><td>1</td><td><code>16#0080</code></td><td>Fault Reset (se houver falha)</td><td>Sai do estado de falha</td></tr>
+<tr><td>2</td><td><code>16#0006</code></td><td>Shutdown</td><td>Ready to Switch On (<code>0x0021</code>)</td></tr>
+<tr><td>3</td><td><code>16#0007</code></td><td>Switch On</td><td>Switched On (<code>0x0023</code>)</td></tr>
+<tr><td>4</td><td><code>16#000F</code></td><td>Enable Operation</td><td>Operation Enabled (<code>0x0027</code>)</td></tr></tbody></table></div>
+<h3>Exemplo em Texto Estruturado (ST)</h3>
+<div class="cb"><button class="cp">Copiar</button><pre>(* DA200A (Node 1) em modo torque *)
 IF bReset_DA200A THEN
-    DA200A_ControlWord := 16#0080; (* Reset de falha *)
+    DA200A_ControlWord := 16#0080;
 ELSIF bHabilita_DA200A AND bNMT_Node1_Op THEN
-    DA200A_ModeOfOp := 10;         (* Modo CST (ou 4 para Profile Torque) *)
+    DA200A_ModeOfOp := 10;  (* CST (ou 4 = Profile Torque) *)
     IF (DA200A_StatusWord AND 16#006F) = 16#0021 THEN
-        DA200A_ControlWord := 16#0007; (* Switch On *)
+        DA200A_ControlWord := 16#0007;
     ELSIF (DA200A_StatusWord AND 16#006F) = 16#0023 THEN
-        DA200A_ControlWord := 16#000F; (* Enable Operation *)
+        DA200A_ControlWord := 16#000F;
     ELSIF (DA200A_StatusWord AND 16#006F) = 16#0027 THEN
-        DA200A_TargetTorque := iTorqueDesejado; (* ex: 300 = 30.0% *)
+        DA200A_TargetTorque := iTorqueDesejado; (* 300 = 30.0% *)
     ELSE
-        DA200A_ControlWord := 16#0006; (* Shutdown inicial *)
+        DA200A_ControlWord := 16#0006;
     END_IF;
 ELSE
     DA200A_TargetTorque := 0;
     DA200A_ControlWord := 16#0006;
-END_IF;</div>
+END_IF;</pre></div></section>
 
-<h2>6. Implementação do Modo Home em Fim de Curso (Homing Mode - HM)</h2>
-<p>Para referenciar o eixo em um sensor de fim de curso antes de iniciar a operação em posição ou torque, utiliza-se o modo <strong>Homing (HM — valor <span class="code-inline">6</span> em <span class="code-inline">0x6060</span>)</strong>. Como os parâmetros de velocidade e método não mudam a cada ciclo, no CANopen eles podem ser gravados via <strong>SDO</strong> na inicialização ou via <strong>RPDO2</strong> (para respeitar o limite de 8 bytes por PDO).</p>
-
-<h3>6.1 Ligação Física e Entrada Digital no Drive</h3>
+<section id="s6"><h2><i>06</i>Homing em fim de curso (HM)</h2>
+<p>Use o modo <strong>Homing</strong> (valor <code>6</code> em <code>0x6060</code>) para referenciar o eixo. Velocidade e método não mudam a cada ciclo: grave por <strong>SDO</strong> na inicialização ou use o <strong>RPDO2</strong> (limite de 8 bytes por PDO).</p>
+<h3>6.1 Ligação do sensor</h3>
 <ul>
-    <li>Conecte o sensor indutivo ou micro-chave de fim de curso (preferencialmente <strong>NF — Normalmente Fechado</strong>) a uma entrada digital do conector <strong>CN1</strong> do drive (ex.: <strong>DI1</strong> ou <strong>DI2</strong>).</li>
-    <li>No painel ou software do drive, atribua a função <strong>Home Switch</strong> à entrada escolhida (ex.: <span class="code-inline">FunIN.31</span>).</li>
-    <li>Acione o sensor manualmente e confirme na tela de monitoramento de I/Os do drive (ou via SDO/TPDO em <span class="code-inline">0x60FD</span>) que o bit altera corretamente.</li>
+<li>Ligue o sensor indutivo ou micro-chave (de preferência <strong>NF</strong>) a uma entrada digital do <strong>CN1</strong> (ex.: DI1 ou DI2).</li>
+<li>No drive, atribua a função <strong>Home Switch</strong> à entrada (ex.: <code>FunIN.31</code>).</li>
+<li>Acione o sensor e confirme a mudança do bit no monitor de I/Os ou em <code>0x60FD</code>.</li>
 </ul>
-
-<h3>6.2 Configuração dos Objetos CiA 402 para Homing (via SDO ou RPDO2)</h3>
-<table>
-    <thead>
-        <tr>
-            <th>Acesso</th>
-            <th>Índice : Subíndice</th>
-            <th>Nome do Objeto (CiA 402)</th>
-            <th>Tipo</th>
-            <th>Função</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>RPDO1</strong></td>
-            <td><span class="code-inline">0x6060:00</span></td>
-            <td>Modes of Operation</td>
-            <td>INT8</td>
-            <td>Enviar <span class="code-inline">6</span> para ativar o modo <em>Homing</em> (HM).</td>
-        </tr>
-        <tr>
-            <td><strong>SDO / Init</strong></td>
-            <td><span class="code-inline">0x6098:00</span></td>
-            <td>Homing Method</td>
-            <td>INT8</td>
-            <td>Método de busca (ex.: <span class="code-inline">23</span> ou <span class="code-inline">24</span>).</td>
-        </tr>
-        <tr>
-            <td><strong>SDO / Init</strong></td>
-            <td><span class="code-inline">0x6099:01</span></td>
-            <td>Homing Speed (Switch)</td>
-            <td>UINT32</td>
-            <td>Velocidade rápida de aproximação até o sensor.</td>
-        </tr>
-        <tr>
-            <td><strong>SDO / Init</strong></td>
-            <td><span class="code-inline">0x6099:02</span></td>
-            <td>Homing Speed (Zero)</td>
-            <td>UINT32</td>
-            <td>Velocidade lenta de recuo/saída para precisão.</td>
-        </tr>
-        <tr>
-            <td><strong>SDO / Init</strong></td>
-            <td><span class="code-inline">0x609A:00</span></td>
-            <td>Homing Acceleration</td>
-            <td>UINT32</td>
-            <td>Aceleração e desaceleração durante o ciclo de Home.</td>
-        </tr>
-        <tr>
-            <td><strong>SDO / Init</strong></td>
-            <td><span class="code-inline">0x607C:00</span></td>
-            <td>Home Offset</td>
-            <td>INT32</td>
-            <td>Deslocamento em pulsos após o sensor antes de zerar.</td>
-        </tr>
-        <tr>
-            <td><strong>TPDO1</strong></td>
-            <td><span class="code-inline">0x6041:00</span></td>
-            <td>Statusword</td>
-            <td>UINT16</td>
-            <td>Monitora <strong>Bit 12</strong> (<em>Homing Attained</em>) e <strong>Bit 13</strong> (<em>Homing Error</em>).</td>
-        </tr>
-    </tbody>
-</table>
-
-<h3>6.3 Principais Métodos de Homing (0x6098) para Fim de Curso</h3>
+<h3>6.2 Objetos de homing</h3>
+<div class="tw"><table><thead><tr><th>Acesso</th><th>Objeto</th><th>Nome</th><th>Tipo</th><th>Função</th></tr></thead><tbody>
+<tr><td><span class="tag rx">RPDO1</span></td><td><code>0x6060:00</code></td><td>Modes of Operation</td><td>INT8</td><td>Enviar <code>6</code> (Homing)</td></tr>
+<tr><td>SDO</td><td><code>0x6098:00</code></td><td>Homing Method</td><td>INT8</td><td>Método (ex.: <code>23</code> ou <code>24</code>)</td></tr>
+<tr><td>SDO</td><td><code>0x6099:01</code></td><td>Speed (Switch)</td><td>UINT32</td><td>Aproximação rápida até o sensor</td></tr>
+<tr><td>SDO</td><td><code>0x6099:02</code></td><td>Speed (Zero)</td><td>UINT32</td><td>Saída lenta para precisão</td></tr>
+<tr><td>SDO</td><td><code>0x609A:00</code></td><td>Acceleration</td><td>UINT32</td><td>Aceleração no ciclo de Home</td></tr>
+<tr><td>SDO</td><td><code>0x607C:00</code></td><td>Home Offset</td><td>INT32</td><td>Deslocamento em pulsos antes de zerar</td></tr>
+<tr><td><span class="tag tx">TPDO1</span></td><td><code>0x6041:00</code></td><td>Statusword</td><td>UINT16</td><td>Bit 12 = Attained, Bit 13 = Error</td></tr></tbody></table></div>
+<h3>6.3 Métodos principais (0x6098)</h3>
 <ul>
-    <li><strong>Métodos <span class="code-inline">23</span> e <span class="code-inline">24</span>:</strong> Move no sentido positivo (<span class="code-inline">23</span>) ou negativo (<span class="code-inline">24</span>) até acionar o <em>Home Switch</em>; ao detectar, inverte e sai devagar em <span class="code-inline">0x6099:02</span>, definindo o zero na borda do sensor.</li>
-    <li><strong>Métodos <span class="code-inline">19</span> e <span class="code-inline">20</span>:</strong> Busca a chave de Home e define a referência na borda de saída do sensor.</li>
-    <li><strong>Métodos <span class="code-inline">17</span> e <span class="code-inline">18</span>:</strong> Utiliza o próprio fim de curso de limite negativo (<span class="code-inline">17</span>) ou positivo (<span class="code-inline">18</span>) como sensor de referência.</li>
+<li><strong><code>23</code> / <code>24</code>:</strong> move no sentido positivo/negativo até o Home Switch; ao detectar, inverte e sai devagar (<code>0x6099:02</code>), zerando na borda do sensor.</li>
+<li><strong><code>19</code> / <code>20</code>:</strong> busca a chave de Home e referencia na borda de saída.</li>
+<li><strong><code>17</code> / <code>18</code>:</strong> usa o próprio limite negativo (<code>17</code>) ou positivo (<code>18</code>) como referência.</li>
 </ul>
-
-<h3>6.4 Lógica em Texto Estruturado (ST) para Execução do Home</h3>
-<div class="code-block">CASE nStepHome OF
-    0: (* Aguarda comando de Home e drive em Operation Enabled *)
+<h3>6.4 Execução do Home em ST</h3>
+<div class="cb"><button class="cp">Copiar</button><pre>CASE nStepHome OF
+    0: (* Aguarda comando e drive em Operation Enabled *)
         IF bCmdIniciarHome AND ((wStatusword AND 16#006F) = 16#0027) THEN
-            bHomeOk      := FALSE;
-            bHomeErro    := FALSE;
-            siModeOfOp   := 6;       (* Modo Homing - HM *)
-            wControlword := 16#000F; (* Garante Bit 4 = 0 *)
+            bHomeOk := FALSE;  bHomeErro := FALSE;
+            siModeOfOp   := 6;        (* Homing *)
+            wControlword := 16#000F;  (* Bit 4 = 0 *)
             nStepHome    := 10;
         END_IF;
-
-    10: (* Confirma que o drive assumiu o Modo 6 em 0x6061 *)
+    10: (* Confirma Modo 6 em 0x6061 *)
         IF siModeOfOpDisplay = 6 THEN
-            wControlword := 16#001F; (* Seta Bit 4 = 1: Start Homing *)
+            wControlword := 16#001F;  (* Bit 4 = 1: Start *)
             nStepHome    := 20;
         END_IF;
-
-    20: (* Monitora conclusão ou erro via Statusword 0x6041 *)
-        IF (wStatusword AND 16#1000) &lt;&gt; 0 THEN (* Bit 12 = Homing Attained *)
-            wControlword := 16#000F; (* Baixa Bit 4 *)
-            bHomeOk      := TRUE;
-            nStepHome    := 30;
-        ELSIF (wStatusword AND 16#2000) &lt;&gt; 0 THEN (* Bit 13 = Homing Error *)
+    20: (* Conclusão ou erro via Statusword *)
+        IF (wStatusword AND 16#1000) &lt;&gt; 0 THEN      (* Bit 12 *)
             wControlword := 16#000F;
-            bHomeErro    := TRUE;
-            nStepHome    := 99;
+            bHomeOk := TRUE;  nStepHome := 30;
+        ELSIF (wStatusword AND 16#2000) &lt;&gt; 0 THEN   (* Bit 13 *)
+            wControlword := 16#000F;
+            bHomeErro := TRUE;  nStepHome := 99;
         END_IF;
-
-    30: (* Retorna ao modo normal: CSP = 8 para DA180A *)
+    30: (* Volta ao CSP = 8 (DA180A) *)
         siModeOfOp := 8;
-        IF siModeOfOpDisplay = 8 THEN
-            nStepHome := 0;
-        END_IF;
-END_CASE;</div>
-
-<h3>6.5 Intertravamento de Início de Movimento Pós-Home</h3>
-<div class="code-block">(* Liberação de movimento apenas após Home concluído e sem falha *)
-bPermiteMovimento := bHomeOk AND NOT bHomeErro AND (nStepHome = 0);
+        IF siModeOfOpDisplay = 8 THEN nStepHome := 0; END_IF;
+END_CASE;</pre></div>
+<h3>6.5 Intertravamento pós-Home</h3>
+<div class="cb"><button class="cp">Copiar</button><pre>bPermiteMovimento := bHomeOk AND NOT bHomeErro AND (nStepHome = 0);
 
 IF bCmdMover AND bPermiteMovimento THEN
     DA180A_TargetPosition := diPosicaoAlvo;
-END_IF;</div>
+END_IF;</pre></div></section>
 
-<h2>7. Checklist de Comissionamento e Diagnóstico CANopen</h2>
-<table>
-    <thead>
-        <tr>
-            <th>Item</th>
-            <th>O que verificar</th>
-            <th>Critério de Aprovação</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>1. Terminação 120 Ω</strong></td>
-            <td>Medição de resistência entre <code>CAN_H</code> e <code>CAN_L</code> com rede desligada.</td>
-            <td>Leitura próxima de <strong>60 Ω</strong> (dois resistores de 120 Ω em paralelo).</td>
-        </tr>
-        <tr>
-            <td><strong>2. LEDs CANopen (NMT)</strong></td>
-            <td>LED <strong>RUN / ERR</strong> nos drives DA200A e DA180A.</td>
-            <td>RUN verde fixo (estado <em>Operational</em>) e ERR apagado.</td>
-        </tr>
-        <tr>
-            <td><strong>3. Confirmação de Modo</strong></td>
-            <td>Leitura do objeto <span class="code-inline">0x6061</span> via TPDO1.</td>
-            <td>DA200A retorna <span class="code-inline">10</span> (ou <span class="code-inline">4</span>); DA180A retorna <span class="code-inline">8</span> (ou <span class="code-inline">1</span>).</td>
-        </tr>
-        <tr>
-            <td><strong>4. Teste de Torque e Home</strong></td>
-            <td>Aplicar torque baixo (<span class="code-inline">0x6071 = 50</span>) e validar sentido de Home (<span class="code-inline">0x6098</span>).</td>
-            <td>Eixo responde suavemente e recua para o lado do motor sem bater no limite.</td>
-        </tr>
-    </tbody>
-</table>
-
-</div>
-<footer class="page-footer">
-    <span>Guia Técnico CANopen — CLP TS621 / DA200A (Torque) &amp; DA180A (Posição)</span>
-    <span>Page 1 of 1</span>
-</footer>
-</section>
-</div>
-</body></html>
+<section id="s7"><h2><i>07</i>Checklist de comissionamento</h2>
+<div class="tw"><table><thead><tr><th>Item</th><th>O que verificar</th><th>Aprovação</th></tr></thead><tbody>
+<tr><td><strong>Terminação 120 Ω</strong></td><td>Resistência entre CAN_H e CAN_L com a rede desligada</td><td>Perto de <strong>60 Ω</strong></td></tr>
+<tr><td><strong>LEDs CANopen</strong></td><td>RUN / ERR nos drives</td><td>RUN verde fixo, ERR apagado</td></tr>
+<tr><td><strong>Modo ativo</strong></td><td>Objeto <code>0x6061</code> no TPDO1</td><td>DA200A = <code>10</code> (ou <code>4</code>); DA180A = <code>8</code> (ou <code>1</code>)</td></tr>
+<tr><td><strong>Torque e Home</strong></td><td>Torque baixo (<code>0x6071 = 50</code>) e sentido do Home (<code>0x6098</code>)</td><td>Resposta suave, recua sem bater no limite</td></tr></tbody></table></div></section>
+<footer>Guia técnico CANopen · CLP TS621 · DA200A (Torque) &amp; DA180A (Posição)</footer>
+</main></div>
+<script>
+(function(){
+var bar=document.getElementById('bar'),links=[].slice.call(document.querySelectorAll('#nav a')),secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
+function upd(){var h=document.documentElement,max=h.scrollHeight-h.clientHeight;bar.style.width=(max>0?h.scrollTop/max*100:0)+'%';
+var cur=0;secs.forEach(function(s,i){if(s.getBoundingClientRect().top<120)cur=i});links.forEach(function(a,i){a.classList.toggle('on',i===cur)})}
+addEventListener('scroll',upd,{passive:true});upd();
+document.getElementById('tg').onclick=function(){var r=document.documentElement,d=r.getAttribute('data-theme');
+var dark=d?d==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.setAttribute('data-theme',dark?'light':'dark')};
+[].forEach.call(document.querySelectorAll('.cp'),function(b){b.onclick=function(){var t=b.nextElementSibling.textContent;
+function ok(){b.textContent='Copiado!';setTimeout(function(){b.textContent='Copiar'},1400)}
+try{navigator.clipboard.writeText(t).then(ok,function(){})}catch(e){}}});
+})();
+</script>
+</body>
+</html>
